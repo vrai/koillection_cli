@@ -12,7 +12,7 @@ void PrintField(std::string_view label, const std::string& value) {
 }
 
 void PrintOptField(std::string_view label,
-                    const std::optional<std::string>& value) {
+                   const std::optional<std::string>& value) {
   if (value) PrintField(label, *value);
 }
 

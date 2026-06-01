@@ -23,8 +23,7 @@ class IFormatter {
   virtual void FormatTags(const std::vector<model::Tag>& tags) = 0;
   virtual void FormatTag(const model::Tag& tag) = 0;
 
-  virtual void FormatSearchResults(
-      const model::SearchResults& results) = 0;
+  virtual void FormatSearchResults(const model::SearchResults& results) = 0;
 };
 
 }  // namespace koillection::output

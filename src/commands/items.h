@@ -10,7 +10,7 @@
 namespace koillection::commands {
 
 void RegisterItemsCommands(CLI::App& app, const std::string& output_format,
-                            const std::string& config_path);
+                           const std::string& config_path);
 
 void ExecuteItemsList(client::IKoillectionClient& client,
                       output::IFormatter& formatter,

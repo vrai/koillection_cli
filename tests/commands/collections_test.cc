@@ -4,11 +4,11 @@
 #include <vector>
 
 #include "absl/status/status.h"
+#include "client/mock_koillection_client.h"
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 #include "model/collection.h"
 #include "output/text_formatter.h"
-#include "client/mock_koillection_client.h"
 
 namespace koillection::commands {
 namespace {

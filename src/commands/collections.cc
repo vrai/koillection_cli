@@ -5,7 +5,7 @@
 namespace koillection::commands {
 
 void ExecuteCollectionsList(client::IKoillectionClient& client,
-                             output::IFormatter& formatter) {
+                            output::IFormatter& formatter) {
   auto result = client.ListCollections();
   if (!result.ok()) {
     throw CLI::RuntimeError(std::string(result.status().message()), 1);
@@ -14,8 +14,8 @@ void ExecuteCollectionsList(client::IKoillectionClient& client,
 }
 
 void ExecuteCollectionsShow(client::IKoillectionClient& client,
-                              output::IFormatter& formatter,
-                              const std::string& id) {
+                            output::IFormatter& formatter,
+                            const std::string& id) {
   auto result = client.GetCollection(id);
   if (!result.ok()) {
     throw CLI::RuntimeError(std::string(result.status().message()), 1);
@@ -24,8 +24,8 @@ void ExecuteCollectionsShow(client::IKoillectionClient& client,
 }
 
 void RegisterCollectionsCommands(CLI::App& app,
-                                  const std::string& output_format,
-                                  const std::string& config_path) {
+                                 const std::string& output_format,
+                                 const std::string& config_path) {
   auto* sub = app.add_subcommand("collections", "Work with collections");
   sub->require_subcommand();
 
@@ -35,8 +35,7 @@ void RegisterCollectionsCommands(CLI::App& app,
     ExecuteCollectionsList(*client, *MakeFormatter(output_format));
   });
 
-  auto* show_cmd =
-      sub->add_subcommand("show", "Show details for a collection");
+  auto* show_cmd = sub->add_subcommand("show", "Show details for a collection");
   // Shared ownership extends the string's lifetime past this function's scope.
   auto id = std::make_shared<std::string>();
   show_cmd->add_option("id", *id, "Collection UUID")->required();

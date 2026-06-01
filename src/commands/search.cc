@@ -14,7 +14,7 @@ void ExecuteSearch(client::IKoillectionClient& client,
 }
 
 void RegisterSearchCommand(CLI::App& app, const std::string& output_format,
-                            const std::string& config_path) {
+                           const std::string& config_path) {
   auto* sub = app.add_subcommand("search", "Search items and tags");
   auto query = std::make_shared<std::string>();
   sub->add_option("query", *query, "Search query")->required();

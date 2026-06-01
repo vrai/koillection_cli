@@ -44,8 +44,8 @@ absl::StatusOr<std::string> HttpKoillectionClient::Get(
 
   auto response = http.Get(std::string(path));
   if (!response) {
-    return absl::UnavailableError(absl::StrCat(
-        "Request failed: ", httplib::to_string(response.error())));
+    return absl::UnavailableError(
+        absl::StrCat("Request failed: ", httplib::to_string(response.error())));
   }
   if (response->status != 200) {
     return absl::InternalError(absl::StrFormat(
@@ -97,8 +97,7 @@ absl::StatusOr<std::vector<model::Item>> HttpKoillectionClient::ListItems(
         absl::StrCat("/api/collections/", *collection_id, "/items"));
   }
   if (tag_id) {
-    return FetchAll<model::Item>(
-        absl::StrCat("/api/tags/", *tag_id, "/items"));
+    return FetchAll<model::Item>(absl::StrCat("/api/tags/", *tag_id, "/items"));
   }
   return FetchAll<model::Item>("/api/items");
 }
@@ -136,9 +135,9 @@ absl::StatusOr<model::SearchResults> HttpKoillectionClient::Search(
 
   model::SearchResults results;
   std::ranges::copy_if(*all_items, std::back_inserter(results.items),
-                        [&](const model::Item& i) { return contains(i.name); });
+                       [&](const model::Item& i) { return contains(i.name); });
   std::ranges::copy_if(*all_tags, std::back_inserter(results.tags),
-                        [&](const model::Tag& t) { return contains(t.label); });
+                       [&](const model::Tag& t) { return contains(t.label); });
   return results;
 }
 

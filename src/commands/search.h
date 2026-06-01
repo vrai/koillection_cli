@@ -9,7 +9,7 @@
 namespace koillection::commands {
 
 void RegisterSearchCommand(CLI::App& app, const std::string& output_format,
-                            const std::string& config_path);
+                           const std::string& config_path);
 
 void ExecuteSearch(client::IKoillectionClient& client,
                    output::IFormatter& formatter, const std::string& query);

@@ -23,7 +23,7 @@ template <>
 struct glz::meta<koillection::model::Collection> {
   using T = koillection::model::Collection;
   static constexpr auto value =
-      glz::object("id", &T::id, "title", &T::title, "color", &T::color,
-                  "image", &T::image, "visibility", &T::visibility,
-                  "createdAt", &T::created_at, "updatedAt", &T::updated_at);
+      glz::object("id", &T::id, "title", &T::title, "color", &T::color, "image",
+                  &T::image, "visibility", &T::visibility, "createdAt",
+                  &T::created_at, "updatedAt", &T::updated_at);
 };

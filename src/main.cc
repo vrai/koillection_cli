@@ -3,8 +3,6 @@
 #include <string>
 
 #include "CLI/CLI.hpp"
-
-
 #include "absl/log/initialize.h"
 #include "auth/auth.h"
 #include "commands/collections.h"
@@ -22,19 +20,21 @@ int main(int argc, char** argv) {
 
   std::string output_format = "text";
   std::string config_path;
-  app.add_option("--output", output_format, "Output format: text (default), json")
+  app.add_option("--output", output_format,
+                 "Output format: text (default), json")
       ->check([](const std::string& s) -> std::string {
         if (s == "text" || s == "json") return "";
         return "must be 'text' or 'json'";
       });
   app.add_option("--config", config_path,
-                  "Path to config file (default: XDG config dir)");
+                 "Path to config file (default: XDG config dir)");
 
   // config subcommand — local config management, not a Koillection API call.
   auto* config_cmd = app.add_subcommand("config", "Manage local configuration");
   config_cmd->require_subcommand();
 
-  auto* config_show = config_cmd->add_subcommand("show", "Print current config");
+  auto* config_show =
+      config_cmd->add_subcommand("show", "Print current config");
   config_show->callback([&config_path]() {
     auto path = config_path.empty() ? koillection::config::DefaultConfigPath()
                                     : std::filesystem::path{config_path};
@@ -52,9 +52,11 @@ int main(int argc, char** argv) {
       config_cmd->add_subcommand("login", "Obtain a JWT and save it to config");
   auto login_url = std::make_shared<std::string>();
   auto login_username = std::make_shared<std::string>();
-  config_login->add_option("--url", *login_url,
-                            "Koillection base URL (required if config has none)");
-  config_login->add_option("--username", *login_username, "Koillection username");
+  config_login->add_option(
+      "--url", *login_url,
+      "Koillection base URL (required if config has none)");
+  config_login->add_option("--username", *login_username,
+                           "Koillection username");
   config_login->callback([&config_path, login_url, login_username]() {
     const auto path = config_path.empty()
                           ? koillection::config::DefaultConfigPath()
@@ -80,16 +82,15 @@ int main(int argc, char** argv) {
       std::getline(std::cin, username);
     }
 
-    const std::string password =
-        koillection::auth::ReadPassword("Password: ");
+    const std::string password = koillection::auth::ReadPassword("Password: ");
 
     auto token = koillection::auth::FetchToken(api_url, username, password);
     if (!token.ok()) {
       throw CLI::RuntimeError(std::string(token.status().message()), 1);
     }
 
-    auto status =
-        koillection::config::SaveConfig({.api_url = api_url, .api_key = *token}, path);
+    auto status = koillection::config::SaveConfig(
+        {.api_url = api_url, .api_key = *token}, path);
     if (!status.ok()) {
       throw CLI::RuntimeError(std::string(status.message()), 1);
     }
@@ -113,7 +114,7 @@ int main(int argc, char** argv) {
   });
 
   koillection::commands::RegisterCollectionsCommands(app, output_format,
-                                                      config_path);
+                                                     config_path);
   koillection::commands::RegisterItemsCommands(app, output_format, config_path);
   koillection::commands::RegisterTagsCommands(app, output_format, config_path);
   koillection::commands::RegisterSearchCommand(app, output_format, config_path);

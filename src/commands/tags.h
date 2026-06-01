@@ -9,7 +9,7 @@
 namespace koillection::commands {
 
 void RegisterTagsCommands(CLI::App& app, const std::string& output_format,
-                           const std::string& config_path);
+                          const std::string& config_path);
 
 void ExecuteTagsList(client::IKoillectionClient& client,
                      output::IFormatter& formatter);

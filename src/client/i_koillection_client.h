@@ -17,8 +17,7 @@ class IKoillectionClient {
  public:
   virtual ~IKoillectionClient() = default;
 
-  virtual absl::StatusOr<std::vector<model::Collection>>
-  ListCollections() = 0;
+  virtual absl::StatusOr<std::vector<model::Collection>> ListCollections() = 0;
 
   virtual absl::StatusOr<model::Collection> GetCollection(
       std::string_view id) = 0;

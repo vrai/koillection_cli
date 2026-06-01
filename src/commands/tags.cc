@@ -23,7 +23,7 @@ void ExecuteTagsShow(client::IKoillectionClient& client,
 }
 
 void RegisterTagsCommands(CLI::App& app, const std::string& output_format,
-                           const std::string& config_path) {
+                          const std::string& config_path) {
   auto* sub = app.add_subcommand("tags", "Work with tags");
   sub->require_subcommand();
 

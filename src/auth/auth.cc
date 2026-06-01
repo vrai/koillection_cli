@@ -42,8 +42,8 @@ struct glz::meta<TokenResponse> {
 namespace koillection::auth {
 
 absl::StatusOr<std::string> FetchToken(std::string_view api_url,
-                                        std::string_view username,
-                                        std::string_view password) {
+                                       std::string_view username,
+                                       std::string_view password) {
   LoginRequest req{std::string(username), std::string(password)};
   std::string body;
   [[maybe_unused]] auto werr = glz::write_json(req, body);
@@ -55,8 +55,8 @@ absl::StatusOr<std::string> FetchToken(std::string_view api_url,
   auto response =
       http.Post("/api/authentication_token", body, "application/json");
   if (!response) {
-    return absl::UnavailableError(absl::StrCat(
-        "Request failed: ", httplib::to_string(response.error())));
+    return absl::UnavailableError(
+        absl::StrCat("Request failed: ", httplib::to_string(response.error())));
   }
   if (response->status == 401) {
     return absl::PermissionDeniedError("Invalid username or password");
@@ -77,7 +77,7 @@ absl::StatusOr<std::string> FetchToken(std::string_view api_url,
 }
 
 std::string ReadPassword(std::string_view prompt) {
-  struct termios old_tty {};
+  struct termios old_tty{};
   tcgetattr(STDIN_FILENO, &old_tty);
 
   struct termios silent = old_tty;

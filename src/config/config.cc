@@ -28,10 +28,10 @@ absl::StatusOr<Config> LoadConfig(const std::filesystem::path& path) {
   try {
     tbl = toml::parse_file(config_path.string());
   } catch (const toml::parse_error& e) {
-    return absl::NotFoundError(absl::StrCat(
-        "Failed to parse config at '", config_path.string(),
-        "': ", std::string(e.description()),
-        "\nRun: koillection config set --url <url> --key <key>"));
+    return absl::NotFoundError(
+        absl::StrCat("Failed to parse config at '", config_path.string(),
+                     "': ", std::string(e.description()),
+                     "\nRun: koillection config set --url <url> --key <key>"));
   }
   Config config;
 
@@ -51,7 +51,7 @@ absl::StatusOr<Config> LoadConfig(const std::filesystem::path& path) {
 }
 
 absl::Status SaveConfig(const Config& config,
-                         const std::filesystem::path& path) {
+                        const std::filesystem::path& path) {
   const auto config_path = path.empty() ? DefaultConfigPath() : path;
 
   std::error_code ec;
@@ -61,8 +61,8 @@ absl::Status SaveConfig(const Config& config,
         absl::StrCat("Failed to create config directory: ", ec.message()));
   }
 
-  auto tbl = toml::table{{"api", toml::table{{"url", config.api_url},
-                                              {"key", config.api_key}}}};
+  auto tbl = toml::table{
+      {"api", toml::table{{"url", config.api_url}, {"key", config.api_key}}}};
 
   std::ofstream file(config_path);
   if (!file) {

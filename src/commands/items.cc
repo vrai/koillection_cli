@@ -27,7 +27,7 @@ void ExecuteItemsShow(client::IKoillectionClient& client,
 }
 
 void RegisterItemsCommands(CLI::App& app, const std::string& output_format,
-                            const std::string& config_path) {
+                           const std::string& config_path) {
   auto* sub = app.add_subcommand("items", "Work with items");
   sub->require_subcommand();
 
@@ -36,12 +36,12 @@ void RegisterItemsCommands(CLI::App& app, const std::string& output_format,
   auto collection_id = std::make_shared<std::string>();
   auto tag_id = std::make_shared<std::string>();
   list_cmd->add_option("--collection", *collection_id,
-                        "Filter by collection UUID");
+                       "Filter by collection UUID");
   list_cmd->add_option("--tag", *tag_id, "Filter by tag UUID");
   list_cmd->callback([&output_format, &config_path, collection_id, tag_id]() {
-    std::optional<std::string> coll =
-        collection_id->empty() ? std::nullopt
-                               : std::make_optional(*collection_id);
+    std::optional<std::string> coll = collection_id->empty()
+                                          ? std::nullopt
+                                          : std::make_optional(*collection_id);
     std::optional<std::string> tag =
         tag_id->empty() ? std::nullopt : std::make_optional(*tag_id);
     auto client = MakeClient(config_path);
