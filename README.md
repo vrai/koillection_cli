@@ -31,9 +31,21 @@ url = "https://koillection.example.com"
 key  = "your-bearer-token"
 ```
 
-The `url` is the base URL of your Koillection instance (no trailing slash). The `key` is the API bearer token, which you can generate in Koillection under *Profile → API tokens*.
+The `url` is the base URL of your Koillection instance (no trailing slash). The `key` is a JWT bearer token obtained from the API.
 
-You can write the config file by hand or use the CLI:
+The easiest way to set up config is with `config login`, which fetches a token from the API and writes it to the config file:
+
+```sh
+# First run — pass --url since no config exists yet
+koillection config login --url https://koillection.example.com
+Username: alice
+Password:        ← input is hidden
+
+# Subsequent logins reuse the URL from the existing config
+koillection config login
+```
+
+You can also write the config file by hand or with `config set` if you already have a token:
 
 ```sh
 koillection config set --url https://koillection.example.com --key <token>

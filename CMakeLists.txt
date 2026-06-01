@@ -22,6 +22,7 @@ if(APPLE)
 endif()
 
 add_library(koillection_lib
+  src/auth/auth.cc
   src/config/config.cc
   src/client/http_koillection_client.cc
   src/output/text_formatter.cc
