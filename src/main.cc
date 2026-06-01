@@ -30,16 +30,18 @@ int main(int argc, char** argv) {
                  "Path to config file (default: XDG config dir)");
 
   // config subcommand — local config management, not a Koillection API call.
-  auto* config_cmd = app.add_subcommand("config", "Manage local configuration");
+  auto* const config_cmd =
+      app.add_subcommand("config", "Manage local configuration");
   config_cmd->require_subcommand();
 
-  auto* config_show =
+  auto* const config_show =
       config_cmd->add_subcommand("show", "Print current config");
   config_show->callback([&config_path]() {
-    auto path = config_path.empty() ? koillection::config::DefaultConfigPath()
-                                    : std::filesystem::path{config_path};
+    const auto path = config_path.empty()
+                          ? koillection::config::DefaultConfigPath()
+                          : std::filesystem::path{config_path};
     std::cout << "Config file: " << path << '\n';
-    auto cfg = koillection::config::LoadConfig(path);
+    const auto cfg = koillection::config::LoadConfig(path);
     if (!cfg.ok()) {
       throw CLI::RuntimeError(std::string(cfg.status().message()), 1);
     }
@@ -48,10 +50,10 @@ int main(int argc, char** argv) {
   });
 
   // config login — fetch a JWT from the API and save it as the key.
-  auto* config_login =
+  auto* const config_login =
       config_cmd->add_subcommand("login", "Obtain a JWT and save it to config");
-  auto login_url = std::make_shared<std::string>();
-  auto login_username = std::make_shared<std::string>();
+  const auto login_url = std::make_shared<std::string>();
+  const auto login_username = std::make_shared<std::string>();
   config_login->add_option(
       "--url", *login_url,
       "Koillection base URL (required if config has none)");
@@ -65,7 +67,7 @@ int main(int argc, char** argv) {
     // Resolve the URL: flag > existing config > error.
     std::string api_url = *login_url;
     if (api_url.empty()) {
-      auto existing = koillection::config::LoadConfig(path);
+      const auto existing = koillection::config::LoadConfig(path);
       if (!existing.ok()) {
         throw CLI::RuntimeError(
             "No URL provided and no existing config found. "
@@ -84,12 +86,13 @@ int main(int argc, char** argv) {
 
     const std::string password = koillection::auth::ReadPassword("Password: ");
 
-    auto token = koillection::auth::FetchToken(api_url, username, password);
+    const auto token =
+        koillection::auth::FetchToken(api_url, username, password);
     if (!token.ok()) {
       throw CLI::RuntimeError(std::string(token.status().message()), 1);
     }
 
-    auto status = koillection::config::SaveConfig(
+    const auto status = koillection::config::SaveConfig(
         {.api_url = api_url, .api_key = *token}, path);
     if (!status.ok()) {
       throw CLI::RuntimeError(std::string(status.message()), 1);
@@ -97,15 +100,17 @@ int main(int argc, char** argv) {
     std::cout << "Token saved to " << path << '\n';
   });
 
-  auto* config_set = config_cmd->add_subcommand("set", "Write config values");
-  auto set_url = std::make_shared<std::string>();
-  auto set_key = std::make_shared<std::string>();
+  auto* const config_set =
+      config_cmd->add_subcommand("set", "Write config values");
+  const auto set_url = std::make_shared<std::string>();
+  const auto set_key = std::make_shared<std::string>();
   config_set->add_option("--url", *set_url, "Koillection base URL")->required();
   config_set->add_option("--key", *set_key, "API bearer token")->required();
   config_set->callback([&config_path, set_url, set_key]() {
-    auto path = config_path.empty() ? koillection::config::DefaultConfigPath()
-                                    : std::filesystem::path{config_path};
-    auto status = koillection::config::SaveConfig(
+    const auto path = config_path.empty()
+                          ? koillection::config::DefaultConfigPath()
+                          : std::filesystem::path{config_path};
+    const auto status = koillection::config::SaveConfig(
         {.api_url = *set_url, .api_key = *set_key}, path);
     if (!status.ok()) {
       throw CLI::RuntimeError(std::string(status.message()), 1);

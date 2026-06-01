@@ -26,7 +26,7 @@ HttpKoillectionClient::HttpKoillectionClient(config::Config config)
 template <typename T>
 absl::StatusOr<T> HttpKoillectionClient::Parse(const std::string& body) const {
   T obj{};
-  auto err = glz::read<kParseOpts>(obj, body);
+  const auto err = glz::read<kParseOpts>(obj, body);
   if (err) {
     return absl::InvalidArgumentError(
         absl::StrCat("JSON parse error: ", glz::format_error(err, body)));
@@ -42,7 +42,7 @@ absl::StatusOr<std::string> HttpKoillectionClient::Get(
 
   LOG(INFO) << "GET " << config_.api_url << path;
 
-  auto response = http.Get(std::string(path));
+  const auto response = http.Get(std::string(path));
   if (!response) {
     return absl::UnavailableError(
         absl::StrCat("Request failed: ", httplib::to_string(response.error())));
@@ -61,9 +61,10 @@ absl::StatusOr<std::vector<T>> HttpKoillectionClient::FetchAll(
   int page = 1;
 
   while (true) {
-    auto body = Get(absl::StrCat(path, "?page=", page));
+    const auto body = Get(absl::StrCat(path, "?page=", page));
     if (!body.ok()) return body.status();
 
+    // list cannot be const: we move from list->members below.
     auto list = Parse<model::ApiList<T>>(*body);
     if (!list.ok()) return list.status();
 
@@ -84,7 +85,7 @@ HttpKoillectionClient::ListCollections() {
 
 absl::StatusOr<model::Collection> HttpKoillectionClient::GetCollection(
     std::string_view id) {
-  auto body = Get(absl::StrCat("/api/collections/", id));
+  const auto body = Get(absl::StrCat("/api/collections/", id));
   if (!body.ok()) return body.status();
   return Parse<model::Collection>(*body);
 }
@@ -104,7 +105,7 @@ absl::StatusOr<std::vector<model::Item>> HttpKoillectionClient::ListItems(
 
 absl::StatusOr<model::Item> HttpKoillectionClient::GetItem(
     std::string_view id) {
-  auto body = Get(absl::StrCat("/api/items/", id));
+  const auto body = Get(absl::StrCat("/api/items/", id));
   if (!body.ok()) return body.status();
   return Parse<model::Item>(*body);
 }
@@ -114,7 +115,7 @@ absl::StatusOr<std::vector<model::Tag>> HttpKoillectionClient::ListTags() {
 }
 
 absl::StatusOr<model::Tag> HttpKoillectionClient::GetTag(std::string_view id) {
-  auto body = Get(absl::StrCat("/api/tags/", id));
+  const auto body = Get(absl::StrCat("/api/tags/", id));
   if (!body.ok()) return body.status();
   return Parse<model::Tag>(*body);
 }
@@ -122,14 +123,14 @@ absl::StatusOr<model::Tag> HttpKoillectionClient::GetTag(std::string_view id) {
 absl::StatusOr<model::SearchResults> HttpKoillectionClient::Search(
     std::string_view query) {
   // The API exposes no server-side search; filter client-side.
-  auto all_items = FetchAll<model::Item>("/api/items");
+  const auto all_items = FetchAll<model::Item>("/api/items");
   if (!all_items.ok()) return all_items.status();
 
-  auto all_tags = FetchAll<model::Tag>("/api/tags");
+  const auto all_tags = FetchAll<model::Tag>("/api/tags");
   if (!all_tags.ok()) return all_tags.status();
 
   const std::string q(query);
-  auto contains = [&q](std::string_view s) {
+  const auto contains = [&q](std::string_view s) {
     return s.find(q) != std::string_view::npos;
   };
 

@@ -13,7 +13,7 @@ constexpr glz::opts kWriteOpts{.prettify = true};
 template <typename T>
 void Print(const T& value) {
   std::string buf;
-  [[maybe_unused]] auto err = glz::write<kWriteOpts>(value, buf);
+  [[maybe_unused]] const auto err = glz::write<kWriteOpts>(value, buf);
   std::cout << buf << '\n';
 }
 }  // namespace

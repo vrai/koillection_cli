@@ -35,13 +35,13 @@ absl::StatusOr<Config> LoadConfig(const std::filesystem::path& path) {
   }
   Config config;
 
-  if (auto v = tbl["api"]["url"].value<std::string>()) {
+  if (const auto v = tbl["api"]["url"].value<std::string>()) {
     config.api_url = *v;
   } else {
     return absl::InvalidArgumentError("Missing [api].url in config file");
   }
 
-  if (auto v = tbl["api"]["key"].value<std::string>()) {
+  if (const auto v = tbl["api"]["key"].value<std::string>()) {
     config.api_key = *v;
   } else {
     return absl::InvalidArgumentError("Missing [api].key in config file");
@@ -61,7 +61,7 @@ absl::Status SaveConfig(const Config& config,
         absl::StrCat("Failed to create config directory: ", ec.message()));
   }
 
-  auto tbl = toml::table{
+  const auto tbl = toml::table{
       {"api", toml::table{{"url", config.api_url}, {"key", config.api_key}}}};
 
   std::ofstream file(config_path);

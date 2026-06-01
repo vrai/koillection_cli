@@ -44,15 +44,15 @@ namespace koillection::auth {
 absl::StatusOr<std::string> FetchToken(std::string_view api_url,
                                        std::string_view username,
                                        std::string_view password) {
-  LoginRequest req{std::string(username), std::string(password)};
+  const LoginRequest req{std::string(username), std::string(password)};
   std::string body;
-  [[maybe_unused]] auto werr = glz::write_json(req, body);
+  [[maybe_unused]] const auto werr = glz::write_json(req, body);
 
   const std::string url{api_url};
   httplib::Client http(url);
   http.set_follow_location(true);
 
-  auto response =
+  const auto response =
       http.Post("/api/authentication_token", body, "application/json");
   if (!response) {
     return absl::UnavailableError(
@@ -67,7 +67,7 @@ absl::StatusOr<std::string> FetchToken(std::string_view api_url,
   }
 
   TokenResponse tr;
-  auto err = glz::read<kParseOpts>(tr, response->body);
+  const auto err = glz::read<kParseOpts>(tr, response->body);
   if (err) {
     return absl::InternalError(
         absl::StrCat("Failed to parse token response: ",

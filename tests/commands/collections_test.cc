@@ -34,7 +34,7 @@ TEST(CollectionsListTest, PrintsCollectionsFromClient) {
   EXPECT_CALL(mock, ListCollections()).WillOnce(Return(collections));
 
   // Redirect stdout to verify output.
-  std::streambuf* old = std::cout.rdbuf();
+  std::streambuf* const old = std::cout.rdbuf();
   std::ostringstream captured;
   std::cout.rdbuf(captured.rdbuf());
 
@@ -62,7 +62,7 @@ TEST(CollectionsShowTest, PrintsCollectionDetails) {
   EXPECT_CALL(mock, GetCollection("abc"))
       .WillOnce(Return(MakeCollection("abc", "Comics")));
 
-  std::streambuf* old = std::cout.rdbuf();
+  std::streambuf* const old = std::cout.rdbuf();
   std::ostringstream captured;
   std::cout.rdbuf(captured.rdbuf());
 
