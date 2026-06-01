@@ -1,5 +1,6 @@
 #include "client/http_koillection_client.h"
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -91,17 +92,15 @@ absl::StatusOr<model::Collection> HttpKoillectionClient::GetCollection(
 absl::StatusOr<std::vector<model::Item>> HttpKoillectionClient::ListItems(
     std::optional<std::string> collection_id,
     std::optional<std::string> tag_id) {
-  std::string path = "/api/items";
-
-  // API Platform filter parameters for server-side filtering.
-  // Adjust if the Koillection instance uses different filter keys.
   if (collection_id) {
-    path = absl::StrCat(path, "?collection=/api/collections/", *collection_id);
-  } else if (tag_id) {
-    path = absl::StrCat(path, "?tags=/api/tags/", *tag_id);
+    return FetchAll<model::Item>(
+        absl::StrCat("/api/collections/", *collection_id, "/items"));
   }
-
-  return FetchAll<model::Item>(path);
+  if (tag_id) {
+    return FetchAll<model::Item>(
+        absl::StrCat("/api/tags/", *tag_id, "/items"));
+  }
+  return FetchAll<model::Item>("/api/items");
 }
 
 absl::StatusOr<model::Item> HttpKoillectionClient::GetItem(
@@ -123,18 +122,24 @@ absl::StatusOr<model::Tag> HttpKoillectionClient::GetTag(std::string_view id) {
 
 absl::StatusOr<model::SearchResults> HttpKoillectionClient::Search(
     std::string_view query) {
-  // Koillection uses API Platform SearchFilter; exact parameter names depend
-  // on the instance's filter configuration. Adjust if needed.
-  auto items = FetchAll<model::Item>(
-      absl::StrCat("/api/items?name=", query));
-  if (!items.ok()) return items.status();
+  // The API exposes no server-side search; filter client-side.
+  auto all_items = FetchAll<model::Item>("/api/items");
+  if (!all_items.ok()) return all_items.status();
 
-  auto tags = FetchAll<model::Tag>(
-      absl::StrCat("/api/tags?label=", query));
-  if (!tags.ok()) return tags.status();
+  auto all_tags = FetchAll<model::Tag>("/api/tags");
+  if (!all_tags.ok()) return all_tags.status();
 
-  return model::SearchResults{.items = std::move(*items),
-                               .tags = std::move(*tags)};
+  const std::string q(query);
+  auto contains = [&q](std::string_view s) {
+    return s.find(q) != std::string_view::npos;
+  };
+
+  model::SearchResults results;
+  std::ranges::copy_if(*all_items, std::back_inserter(results.items),
+                        [&](const model::Item& i) { return contains(i.name); });
+  std::ranges::copy_if(*all_tags, std::back_inserter(results.tags),
+                        [&](const model::Tag& t) { return contains(t.label); });
+  return results;
 }
 
 }  // namespace koillection::client
