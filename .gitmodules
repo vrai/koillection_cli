@@ -1,0 +1,18 @@
+[submodule "CLI11"]
+	path = third_party/CLI11
+	url = https://github.com/CLIUtils/CLI11
+[submodule "cpp-httplib"]
+	path = third_party/cpp-httplib
+	url = https://github.com/yhirose/cpp-httplib
+[submodule "tomlplusplus"]
+	path = third_party/tomlplusplus
+	url = https://github.com/marzer/tomlplusplus
+[submodule "glaze"]
+	path = third_party/glaze
+	url = https://github.com/stephenberry/glaze
+[submodule "abseil-cpp"]
+	path = third_party/abseil-cpp
+	url = https://github.com/abseil/abseil-cpp
+[submodule "googletest"]
+	path = third_party/googletest
+	url = https://github.com/google/googletest
