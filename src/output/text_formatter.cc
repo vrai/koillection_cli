@@ -1,7 +1,9 @@
 #include "output/text_formatter.h"
 
+#include <algorithm>
 #include <iostream>
 #include <string>
+#include <vector>
 
 namespace koillection::output {
 
@@ -51,7 +53,8 @@ void TextFormatter::FormatItems(const std::vector<model::Item>& items) {
   }
 }
 
-void TextFormatter::FormatItem(const model::Item& item) {
+void TextFormatter::FormatItem(const model::Item& item,
+                               const std::vector<model::Datum>& data) {
   std::cout << item.name << '\n';
   PrintField("ID", item.id);
   PrintOptField("Collection", item.collection);
@@ -59,6 +62,20 @@ void TextFormatter::FormatItem(const model::Item& item) {
   PrintField("Quantity", std::to_string(item.quantity));
   PrintField("Created", item.created_at);
   PrintOptField("Updated", item.updated_at);
+
+  std::vector<const model::Datum*> sorted;
+  sorted.reserve(data.size());
+  for (const auto& d : data) {
+    sorted.push_back(&d);
+  }
+  std::ranges::sort(sorted, {}, [](const model::Datum* const d) {
+    return d->position;
+  });
+  for (const auto* const d : sorted) {
+    if (d->value) {
+      PrintField(d->label, *d->value);
+    }
+  }
 }
 
 void TextFormatter::FormatTags(const std::vector<model::Tag>& tags) {

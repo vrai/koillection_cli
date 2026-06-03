@@ -7,6 +7,7 @@
 
 #include "absl/status/statusor.h"
 #include "model/collection.h"
+#include "model/datum.h"
 #include "model/item.h"
 #include "model/search_results.h"
 #include "model/tag.h"
@@ -28,6 +29,9 @@ class IKoillectionClient {
       std::optional<std::string> tag_id) = 0;
 
   virtual absl::StatusOr<model::Item> GetItem(std::string_view id) = 0;
+
+  virtual absl::StatusOr<std::vector<model::Datum>> ListItemData(
+      std::string_view item_id) = 0;
 
   virtual absl::StatusOr<std::vector<model::Tag>> ListTags() = 0;
 

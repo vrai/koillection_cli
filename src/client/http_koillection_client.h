@@ -22,6 +22,8 @@ class HttpKoillectionClient final : public IKoillectionClient {
       std::optional<std::string> collection_id,
       std::optional<std::string> tag_id) override;
   absl::StatusOr<model::Item> GetItem(std::string_view id) override;
+  absl::StatusOr<std::vector<model::Datum>> ListItemData(
+      std::string_view item_id) override;
   absl::StatusOr<std::vector<model::Tag>> ListTags() override;
   absl::StatusOr<model::Tag> GetTag(std::string_view id) override;
   absl::StatusOr<model::SearchResults> Search(std::string_view query) override;

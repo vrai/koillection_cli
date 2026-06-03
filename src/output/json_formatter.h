@@ -11,7 +11,8 @@ class JsonFormatter final : public IFormatter {
   void FormatCollection(const model::Collection& collection) override;
 
   void FormatItems(const std::vector<model::Item>& items) override;
-  void FormatItem(const model::Item& item) override;
+  void FormatItem(const model::Item& item,
+                  const std::vector<model::Datum>& data) override;
 
   void FormatTags(const std::vector<model::Tag>& tags) override;
   void FormatTag(const model::Tag& tag) override;

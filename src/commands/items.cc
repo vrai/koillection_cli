@@ -20,11 +20,15 @@ void ExecuteItemsList(client::IKoillectionClient& client,
 
 void ExecuteItemsShow(client::IKoillectionClient& client,
                       output::IFormatter& formatter, const std::string& id) {
-  const auto result = client.GetItem(id);
-  if (!result.ok()) {
-    Fail(result.status().message());
+  const auto item = client.GetItem(id);
+  if (!item.ok()) {
+    Fail(item.status().message());
   }
-  formatter.FormatItem(*result);
+  const auto data = client.ListItemData(id);
+  if (!data.ok()) {
+    Fail(data.status().message());
+  }
+  formatter.FormatItem(*item, *data);
 }
 
 void RegisterItemsCommands(CLI::App& app, const std::string& output_format,

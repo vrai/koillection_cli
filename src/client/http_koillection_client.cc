@@ -12,6 +12,7 @@
 #include "httplib.h"
 #include "model/api_list.h"
 #include "model/collection.h"
+#include "model/datum.h"
 #include "model/item.h"
 #include "model/tag.h"
 
@@ -126,6 +127,12 @@ absl::StatusOr<model::Item> HttpKoillectionClient::GetItem(
     return body.status();
   }
   return Parse<model::Item>(*body);
+}
+
+absl::StatusOr<std::vector<model::Datum>> HttpKoillectionClient::ListItemData(
+    std::string_view item_id) {
+  return FetchAll<model::Datum>(
+      absl::StrCat("/api/items/", item_id, "/data"));
 }
 
 absl::StatusOr<std::vector<model::Tag>> HttpKoillectionClient::ListTags() {

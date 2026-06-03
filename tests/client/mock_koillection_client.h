@@ -8,6 +8,7 @@
 #include "client/i_koillection_client.h"
 #include "gmock/gmock.h"
 #include "model/collection.h"
+#include "model/datum.h"
 #include "model/item.h"
 #include "model/search_results.h"
 #include "model/tag.h"
@@ -26,6 +27,8 @@ class MockKoillectionClient final : public IKoillectionClient {
               (override));
   MOCK_METHOD(absl::StatusOr<model::Item>, GetItem, (std::string_view id),
               (override));
+  MOCK_METHOD(absl::StatusOr<std::vector<model::Datum>>, ListItemData,
+              (std::string_view item_id), (override));
   MOCK_METHOD(absl::StatusOr<std::vector<model::Tag>>, ListTags, (),
               (override));
   MOCK_METHOD(absl::StatusOr<model::Tag>, GetTag, (std::string_view id),
