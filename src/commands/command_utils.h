@@ -24,7 +24,9 @@ namespace koillection::commands {
 
 inline std::unique_ptr<output::IFormatter> MakeFormatter(
     const std::string& output_format) {
-  if (output_format == "json") return std::make_unique<output::JsonFormatter>();
+  if (output_format == "json") {
+    return std::make_unique<output::JsonFormatter>();
+  }
   return std::make_unique<output::TextFormatter>();
 }
 
@@ -33,7 +35,9 @@ inline std::unique_ptr<client::HttpKoillectionClient> MakeClient(
   auto config = config::LoadConfig(config_path.empty()
                                        ? std::filesystem::path{}
                                        : std::filesystem::path{config_path});
-  if (!config.ok()) Fail(config.status().message());
+  if (!config.ok()) {
+    Fail(config.status().message());
+  }
   return std::make_unique<client::HttpKoillectionClient>(std::move(*config));
 }
 

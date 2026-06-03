@@ -12,14 +12,18 @@ void ExecuteItemsList(client::IKoillectionClient& client,
                       std::optional<std::string> tag_id) {
   const auto result =
       client.ListItems(std::move(collection_id), std::move(tag_id));
-  if (!result.ok()) Fail(result.status().message());
+  if (!result.ok()) {
+    Fail(result.status().message());
+  }
   formatter.FormatItems(*result);
 }
 
 void ExecuteItemsShow(client::IKoillectionClient& client,
                       output::IFormatter& formatter, const std::string& id) {
   const auto result = client.GetItem(id);
-  if (!result.ok()) Fail(result.status().message());
+  if (!result.ok()) {
+    Fail(result.status().message());
+  }
   formatter.FormatItem(*result);
 }
 

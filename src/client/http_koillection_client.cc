@@ -62,16 +62,22 @@ absl::StatusOr<std::vector<T>> HttpKoillectionClient::FetchAll(
 
   while (true) {
     const auto body = Get(absl::StrCat(path, "?page=", page));
-    if (!body.ok()) return body.status();
+    if (!body.ok()) {
+      return body.status();
+    }
 
     // list cannot be const: we move from list->members below.
     auto list = Parse<model::ApiList<T>>(*body);
-    if (!list.ok()) return list.status();
+    if (!list.ok()) {
+      return list.status();
+    }
 
     all.insert(all.end(), std::make_move_iterator(list->members.begin()),
                std::make_move_iterator(list->members.end()));
 
-    if (static_cast<int>(all.size()) >= list->total_items) break;
+    if (static_cast<int>(all.size()) >= list->total_items) {
+      break;
+    }
     ++page;
   }
 
@@ -86,7 +92,9 @@ HttpKoillectionClient::ListCollections() {
 absl::StatusOr<model::Collection> HttpKoillectionClient::GetCollection(
     std::string_view id) {
   const auto body = Get(absl::StrCat("/api/collections/", id));
-  if (!body.ok()) return body.status();
+  if (!body.ok()) {
+    return body.status();
+  }
   return Parse<model::Collection>(*body);
 }
 
@@ -106,7 +114,9 @@ absl::StatusOr<std::vector<model::Item>> HttpKoillectionClient::ListItems(
 absl::StatusOr<model::Item> HttpKoillectionClient::GetItem(
     std::string_view id) {
   const auto body = Get(absl::StrCat("/api/items/", id));
-  if (!body.ok()) return body.status();
+  if (!body.ok()) {
+    return body.status();
+  }
   return Parse<model::Item>(*body);
 }
 
@@ -116,7 +126,9 @@ absl::StatusOr<std::vector<model::Tag>> HttpKoillectionClient::ListTags() {
 
 absl::StatusOr<model::Tag> HttpKoillectionClient::GetTag(std::string_view id) {
   const auto body = Get(absl::StrCat("/api/tags/", id));
-  if (!body.ok()) return body.status();
+  if (!body.ok()) {
+    return body.status();
+  }
   return Parse<model::Tag>(*body);
 }
 
@@ -124,10 +136,14 @@ absl::StatusOr<model::SearchResults> HttpKoillectionClient::Search(
     std::string_view query) {
   // The API exposes no server-side search; filter client-side.
   const auto all_items = FetchAll<model::Item>("/api/items");
-  if (!all_items.ok()) return all_items.status();
+  if (!all_items.ok()) {
+    return all_items.status();
+  }
 
   const auto all_tags = FetchAll<model::Tag>("/api/tags");
-  if (!all_tags.ok()) return all_tags.status();
+  if (!all_tags.ok()) {
+    return all_tags.status();
+  }
 
   const std::string q(query);
   const auto contains = [&q](std::string_view s) {
