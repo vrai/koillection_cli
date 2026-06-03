@@ -49,7 +49,7 @@ void ColorDisplayStyle::PrintWrapped(std::string_view text, const int value_col,
 
   size_t pos = 0;
   while (pos < text.size()) {
-    // Skip inter-word spaces.
+    // Skip spaces between words (but not newlines — those are hard breaks).
     while (pos < text.size() && text[pos] == ' ') {
       ++pos;
     }
@@ -57,15 +57,24 @@ void ColorDisplayStyle::PrintWrapped(std::string_view text, const int value_col,
       break;
     }
 
-    // Find end of word.
+    // Hard line break: re-indent and continue on the next line.
+    if (text[pos] == '\n') {
+      std::cout << '\n' << continuation;
+      remaining = avail;
+      line_empty = true;
+      ++pos;
+      continue;
+    }
+
+    // Find end of word (stop at space or newline).
     const size_t word_start = pos;
-    while (pos < text.size() && text[pos] != ' ') {
+    while (pos < text.size() && text[pos] != ' ' && text[pos] != '\n') {
       ++pos;
     }
     const std::string_view word = text.substr(word_start, pos - word_start);
     const int word_len = static_cast<int>(word.size());
 
-    // Wrap before this word if it won't fit (but never wrap a word that
+    // Soft wrap before this word if it won't fit (but never wrap a word that
     // fills the entire line — just let it overflow rather than loop forever).
     if (!line_empty && word_len + 1 > remaining && word_len < avail) {
       std::cout << '\n' << continuation;
