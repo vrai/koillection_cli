@@ -6,6 +6,9 @@
 #include <algorithm>
 #include <iostream>
 #include <string>
+#include <vector>
+
+#include "glaze/glaze.hpp"
 
 namespace koillection::output {
 
@@ -119,6 +122,23 @@ void ColorDisplayStyle::Field(std::string_view label, std::string_view value) {
   std::cout << std::string(kFieldIndent, ' ')
             << kBoldCyan << label << kReset
             << ": ";
+
+  // JSON string arrays are displayed as a comma-separated list rather than
+  // as raw JSON, which makes them much easier to read in a terminal.
+  if (!value.empty() && value.front() == '[') {
+    std::vector<std::string> items;
+    if (!glz::read<glz::opts{}>(items, value)) {
+      std::string joined;
+      for (size_t i = 0; i < items.size(); ++i) {
+        if (i > 0) {
+          joined += ", ";
+        }
+        joined += items[i];
+      }
+      PrintWrapped(joined, value_col, tw);
+      return;
+    }
+  }
 
   PrintWrapped(value, value_col, tw);
 }
