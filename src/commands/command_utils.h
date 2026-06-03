@@ -9,6 +9,7 @@
 #include "CLI/CLI.hpp"
 #include "client/http_koillection_client.h"
 #include "config/config.h"
+#include "output/color_display_style.h"
 #include "output/formatter.h"
 #include "output/json_formatter.h"
 #include "output/text_formatter.h"
@@ -26,6 +27,10 @@ inline std::unique_ptr<output::Formatter> MakeFormatter(
     const std::string& output_format) {
   if (output_format == "json") {
     return std::make_unique<output::JsonFormatter>();
+  }
+  if (output_format == "color") {
+    return std::make_unique<output::TextFormatter>(
+        std::make_unique<output::ColorDisplayStyle>());
   }
   return std::make_unique<output::TextFormatter>();
 }

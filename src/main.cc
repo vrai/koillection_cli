@@ -22,12 +22,12 @@ int main(int argc, char** argv) {
   std::string output_format = "text";
   std::string config_path;
   app.add_option("--output", output_format,
-                 "Output format: text (default), json")
+                 "Output format: text (default), color, json")
       ->check([](const std::string& s) -> std::string {
-        if (s == "text" || s == "json") {
+        if (s == "text" || s == "color" || s == "json") {
           return "";
         }
-        return "must be 'text' or 'json'";
+        return "must be 'text', 'color', or 'json'";
       });
   app.add_option("--config", config_path,
                  "Path to config file (default: XDG config dir)");
