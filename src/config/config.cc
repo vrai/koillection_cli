@@ -70,6 +70,11 @@ absl::Status SaveConfig(const Config& config,
         "Failed to open config file for writing: ", config_path.string()));
   }
   file << tbl << '\n';
+  file.flush();
+  if (!file.good()) {
+    return absl::InternalError(
+        absl::StrCat("Failed to write config: ", config_path.string()));
+  }
   return absl::OkStatus();
 }
 

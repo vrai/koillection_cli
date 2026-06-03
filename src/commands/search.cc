@@ -7,9 +7,7 @@ namespace koillection::commands {
 void ExecuteSearch(client::IKoillectionClient& client,
                    output::IFormatter& formatter, const std::string& query) {
   const auto result = client.Search(query);
-  if (!result.ok()) {
-    throw CLI::RuntimeError(std::string(result.status().message()), 1);
-  }
+  if (!result.ok()) Fail(result.status().message());
   formatter.FormatSearchResults(*result);
 }
 

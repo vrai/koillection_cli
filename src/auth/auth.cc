@@ -46,7 +46,11 @@ absl::StatusOr<std::string> FetchToken(std::string_view api_url,
                                        std::string_view password) {
   const LoginRequest req{std::string(username), std::string(password)};
   std::string body;
-  [[maybe_unused]] const auto werr = glz::write_json(req, body);
+  if (const auto werr = glz::write_json(req, body)) {
+    return absl::InternalError(
+        absl::StrCat("Failed to serialize login request: ",
+                     glz::format_error(werr, body)));
+  }
 
   const std::string url{api_url};
   httplib::Client http(url);
@@ -62,8 +66,9 @@ absl::StatusOr<std::string> FetchToken(std::string_view api_url,
     return absl::PermissionDeniedError("Invalid username or password");
   }
   if (response->status != 200) {
-    return absl::InternalError(absl::StrFormat(
-        "HTTP %d from authentication endpoint", response->status));
+    return absl::InternalError(
+        absl::StrFormat("HTTP %d from authentication endpoint: %s",
+                        response->status, response->body));
   }
 
   TokenResponse tr;

@@ -20,7 +20,7 @@ template <typename T>
 struct meta<koillection::model::ApiList<T>> {
   using V = koillection::model::ApiList<T>;
   static constexpr auto value =
-      object("hydra:member", &V::members, "hydra:totalItems", &V::total_items);
+      object("member", &V::members, "totalItems", &V::total_items);
 };
 
 }  // namespace glz

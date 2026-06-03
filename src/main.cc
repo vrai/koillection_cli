@@ -6,6 +6,7 @@
 #include "absl/log/initialize.h"
 #include "auth/auth.h"
 #include "commands/collections.h"
+#include "commands/command_utils.h"
 #include "commands/items.h"
 #include "commands/search.h"
 #include "commands/tags.h"
@@ -42,9 +43,7 @@ int main(int argc, char** argv) {
                           : std::filesystem::path{config_path};
     std::cout << "Config file: " << path << '\n';
     const auto cfg = koillection::config::LoadConfig(path);
-    if (!cfg.ok()) {
-      throw CLI::RuntimeError(std::string(cfg.status().message()), 1);
-    }
+    if (!cfg.ok()) koillection::commands::Fail(cfg.status().message());
     std::cout << "url: " << cfg->api_url << '\n';
     std::cout << "key: " << cfg->api_key << '\n';
   });
@@ -68,12 +67,10 @@ int main(int argc, char** argv) {
     std::string api_url = *login_url;
     if (api_url.empty()) {
       const auto existing = koillection::config::LoadConfig(path);
-      if (!existing.ok()) {
-        throw CLI::RuntimeError(
+      if (!existing.ok())
+        koillection::commands::Fail(
             "No URL provided and no existing config found. "
-            "Pass --url <url> or run 'config set' first.",
-            1);
-      }
+            "Pass --url <url> or run 'config set' first.");
       api_url = existing->api_url;
     }
 
@@ -86,18 +83,16 @@ int main(int argc, char** argv) {
 
     const std::string password = koillection::auth::ReadPassword("Password: ");
 
+    std::cout << "Authenticating with " << api_url << "...\n" << std::flush;
+
     const auto token =
         koillection::auth::FetchToken(api_url, username, password);
-    if (!token.ok()) {
-      throw CLI::RuntimeError(std::string(token.status().message()), 1);
-    }
+    if (!token.ok()) koillection::commands::Fail(token.status().message());
 
     const auto status = koillection::config::SaveConfig(
         {.api_url = api_url, .api_key = *token}, path);
-    if (!status.ok()) {
-      throw CLI::RuntimeError(std::string(status.message()), 1);
-    }
-    std::cout << "Token saved to " << path << '\n';
+    if (!status.ok()) koillection::commands::Fail(status.message());
+    std::cout << "Token saved to " << path << '\n' << std::flush;
   });
 
   auto* const config_set =
@@ -112,9 +107,7 @@ int main(int argc, char** argv) {
                           : std::filesystem::path{config_path};
     const auto status = koillection::config::SaveConfig(
         {.api_url = *set_url, .api_key = *set_key}, path);
-    if (!status.ok()) {
-      throw CLI::RuntimeError(std::string(status.message()), 1);
-    }
+    if (!status.ok()) koillection::commands::Fail(status.message());
     std::cout << "Config written to " << path << '\n';
   });
 

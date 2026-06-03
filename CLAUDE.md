@@ -70,5 +70,5 @@ tests/
 - **Adding a new resource**: add a model header with `glz::meta`, a method to `IKoillectionClient` + `HttpKoillectionClient`, and a new `commands/` file following the existing pattern.
 - **Error propagation**: `absl::StatusOr` through the client/command layer; callbacks throw `CLI::RuntimeError` so CLI11 sets the process exit code.
 - **CLI11 option lifetime**: per-command option variables (e.g. UUID arguments) are `std::make_shared<std::string>()` captured by value in the callback to extend their lifetime past the registration function scope.
-- **Glaze JSON-LD**: `hydra:member` and `hydra:totalItems` are mapped via a `glz::meta` template specialisation in `model/api_list.h`. Unknown JSON-LD fields (`@context`, `@id`, `@type`) are silently ignored via `kParseOpts`.
+- **Glaze JSON-LD**: `member` and `totalItems` (no `hydra:` prefix — Koillection omits it in actual responses) are mapped via a `glz::meta` template specialisation in `model/api_list.h`. Unknown JSON-LD fields (`@context`, `@id`, `@type`) are silently ignored via `kParseOpts`.
 - **Search**: implemented as parallel item + tag filter queries; exact API filter keys may need adjustment for a given Koillection instance.

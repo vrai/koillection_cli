@@ -7,9 +7,7 @@ namespace koillection::commands {
 void ExecuteCollectionsList(client::IKoillectionClient& client,
                             output::IFormatter& formatter) {
   const auto result = client.ListCollections();
-  if (!result.ok()) {
-    throw CLI::RuntimeError(std::string(result.status().message()), 1);
-  }
+  if (!result.ok()) Fail(result.status().message());
   formatter.FormatCollections(*result);
 }
 
@@ -17,9 +15,7 @@ void ExecuteCollectionsShow(client::IKoillectionClient& client,
                             output::IFormatter& formatter,
                             const std::string& id) {
   const auto result = client.GetCollection(id);
-  if (!result.ok()) {
-    throw CLI::RuntimeError(std::string(result.status().message()), 1);
-  }
+  if (!result.ok()) Fail(result.status().message());
   formatter.FormatCollection(*result);
 }
 
