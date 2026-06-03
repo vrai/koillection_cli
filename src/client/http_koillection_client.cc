@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "absl/log/log.h"
+#include "absl/strings/ascii.h"
 #include "absl/strings/str_cat.h"
 #include "absl/strings/str_format.h"
 #include "glaze/glaze.hpp"
@@ -47,9 +48,16 @@ absl::StatusOr<std::string> HttpKoillectionClient::Get(
     return absl::UnavailableError(
         absl::StrCat("Request failed: ", httplib::to_string(response.error())));
   }
+  if (response->status == 401) {
+    return absl::PermissionDeniedError(absl::StrFormat(
+        "HTTP 401 from %s%s — token expired or missing. "
+        "Run 'config login' to refresh. Body: %s",
+        config_.api_url, path, response->body));
+  }
   if (response->status != 200) {
-    return absl::InternalError(absl::StrFormat(
-        "HTTP %d from %s%s", response->status, config_.api_url, path));
+    return absl::InternalError(
+        absl::StrFormat("HTTP %d from %s%s: %s", response->status,
+                        config_.api_url, path, response->body));
   }
   return response->body;
 }
@@ -145,9 +153,9 @@ absl::StatusOr<model::SearchResults> HttpKoillectionClient::Search(
     return all_tags.status();
   }
 
-  const std::string q(query);
+  const std::string q = absl::AsciiStrToLower(query);
   const auto contains = [&q](std::string_view s) {
-    return s.find(q) != std::string_view::npos;
+    return absl::AsciiStrToLower(s).find(q) != std::string::npos;
   };
 
   model::SearchResults results;
