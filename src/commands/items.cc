@@ -6,8 +6,8 @@
 
 namespace koillection::commands {
 
-void ExecuteItemsList(client::IKoillectionClient& client,
-                      output::IFormatter& formatter,
+void ExecuteItemsList(client::KoillectionClient& client,
+                      output::Formatter& formatter,
                       std::optional<std::string> collection_id,
                       std::optional<std::string> tag_id) {
   const auto result =
@@ -18,8 +18,8 @@ void ExecuteItemsList(client::IKoillectionClient& client,
   formatter.FormatItems(*result);
 }
 
-void ExecuteItemsShow(client::IKoillectionClient& client,
-                      output::IFormatter& formatter, const std::string& id) {
+void ExecuteItemsShow(client::KoillectionClient& client,
+                      output::Formatter& formatter, const std::string& id) {
   const auto item = client.GetItem(id);
   if (!item.ok()) {
     Fail(item.status().message());

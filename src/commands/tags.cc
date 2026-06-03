@@ -4,8 +4,8 @@
 
 namespace koillection::commands {
 
-void ExecuteTagsList(client::IKoillectionClient& client,
-                     output::IFormatter& formatter) {
+void ExecuteTagsList(client::KoillectionClient& client,
+                     output::Formatter& formatter) {
   const auto result = client.ListTags();
   if (!result.ok()) {
     Fail(result.status().message());
@@ -13,8 +13,8 @@ void ExecuteTagsList(client::IKoillectionClient& client,
   formatter.FormatTags(*result);
 }
 
-void ExecuteTagsShow(client::IKoillectionClient& client,
-                     output::IFormatter& formatter, const std::string& id) {
+void ExecuteTagsShow(client::KoillectionClient& client,
+                     output::Formatter& formatter, const std::string& id) {
   const auto result = client.GetTag(id);
   if (!result.ok()) {
     Fail(result.status().message());

@@ -1,11 +1,18 @@
 #pragma once
 
-#include "output/i_formatter.h"
+#include <memory>
+
+#include "output/display_style.h"
+#include "output/formatter.h"
 
 namespace koillection::output {
 
-class TextFormatter final : public IFormatter {
+class TextFormatter final : public Formatter {
  public:
+  // Defaults to PlainDisplayStyle.
+  TextFormatter();
+  explicit TextFormatter(std::unique_ptr<DisplayStyle> style);
+
   void FormatCollections(
       const std::vector<model::Collection>& collections) override;
   void FormatCollection(const model::Collection& collection) override;
@@ -18,6 +25,9 @@ class TextFormatter final : public IFormatter {
   void FormatTag(const model::Tag& tag) override;
 
   void FormatSearchResults(const model::SearchResults& results) override;
+
+ private:
+  std::unique_ptr<DisplayStyle> style_;
 };
 
 }  // namespace koillection::output

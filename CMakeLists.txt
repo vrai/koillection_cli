@@ -25,6 +25,7 @@ add_library(koillection_lib
   src/auth/auth.cc
   src/config/config.cc
   src/client/http_koillection_client.cc
+  src/output/plain_display_style.cc
   src/output/text_formatter.cc
   src/output/json_formatter.cc
   src/commands/collections.cc

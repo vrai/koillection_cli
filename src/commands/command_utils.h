@@ -9,7 +9,7 @@
 #include "CLI/CLI.hpp"
 #include "client/http_koillection_client.h"
 #include "config/config.h"
-#include "output/i_formatter.h"
+#include "output/formatter.h"
 #include "output/json_formatter.h"
 #include "output/text_formatter.h"
 
@@ -22,7 +22,7 @@ namespace koillection::commands {
   throw CLI::RuntimeError(1);
 }
 
-inline std::unique_ptr<output::IFormatter> MakeFormatter(
+inline std::unique_ptr<output::Formatter> MakeFormatter(
     const std::string& output_format) {
   if (output_format == "json") {
     return std::make_unique<output::JsonFormatter>();

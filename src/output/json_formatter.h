@@ -1,10 +1,10 @@
 #pragma once
 
-#include "output/i_formatter.h"
+#include "output/formatter.h"
 
 namespace koillection::output {
 
-class JsonFormatter final : public IFormatter {
+class JsonFormatter final : public Formatter {
  public:
   void FormatCollections(
       const std::vector<model::Collection>& collections) override;

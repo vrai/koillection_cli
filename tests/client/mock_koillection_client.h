@@ -5,7 +5,7 @@
 #include <string_view>
 #include <vector>
 
-#include "client/i_koillection_client.h"
+#include "client/koillection_client.h"
 #include "gmock/gmock.h"
 #include "model/collection.h"
 #include "model/datum.h"
@@ -15,7 +15,7 @@
 
 namespace koillection::client {
 
-class MockKoillectionClient final : public IKoillectionClient {
+class MockKoillectionClient final : public KoillectionClient {
  public:
   MOCK_METHOD(absl::StatusOr<std::vector<model::Collection>>, ListCollections,
               (), (override));

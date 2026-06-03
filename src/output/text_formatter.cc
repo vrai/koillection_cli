@@ -1,67 +1,66 @@
 #include "output/text_formatter.h"
 
 #include <algorithm>
-#include <iostream>
 #include <string>
 #include <vector>
 
+#include "output/plain_display_style.h"
+
 namespace koillection::output {
 
-namespace {
+TextFormatter::TextFormatter()
+    : style_(std::make_unique<PlainDisplayStyle>()) {}
 
-void PrintField(std::string_view label, const std::string& value) {
-  std::cout << "  " << label << ": " << value << '\n';
-}
-
-void PrintOptField(std::string_view label,
-                   const std::optional<std::string>& value) {
-  if (value) {
-    PrintField(label, *value);
-  }
-}
-
-}  // namespace
+TextFormatter::TextFormatter(std::unique_ptr<DisplayStyle> style)
+    : style_(std::move(style)) {}
 
 void TextFormatter::FormatCollections(
     const std::vector<model::Collection>& collections) {
   if (collections.empty()) {
-    std::cout << "(no collections)\n";
+    style_->EmptyList("collections");
     return;
   }
   for (const auto& c : collections) {
-    std::cout << c.id << "  " << c.title << "  [" << c.visibility << "]\n";
+    style_->ListEntry(c.id, c.title, c.visibility);
   }
 }
 
 void TextFormatter::FormatCollection(const model::Collection& c) {
-  std::cout << c.title << '\n';
-  PrintField("ID", c.id);
-  PrintField("Visibility", c.visibility);
-  PrintOptField("Color", c.color);
-  PrintField("Created", c.created_at);
-  PrintOptField("Updated", c.updated_at);
+  style_->DetailHeader(c.title);
+  style_->Field("ID", c.id);
+  style_->Field("Visibility", c.visibility);
+  if (c.color) {
+    style_->Field("Color", *c.color);
+  }
+  style_->Field("Created", c.created_at);
+  if (c.updated_at) {
+    style_->Field("Updated", *c.updated_at);
+  }
 }
 
 void TextFormatter::FormatItems(const std::vector<model::Item>& items) {
   if (items.empty()) {
-    std::cout << "(no items)\n";
+    style_->EmptyList("items");
     return;
   }
   for (const auto& item : items) {
-    std::cout << item.id << "  " << item.name << "  [" << item.visibility
-              << "]\n";
+    style_->ListEntry(item.id, item.name, item.visibility);
   }
 }
 
 void TextFormatter::FormatItem(const model::Item& item,
                                const std::vector<model::Datum>& data) {
-  std::cout << item.name << '\n';
-  PrintField("ID", item.id);
-  PrintOptField("Collection", item.collection);
-  PrintField("Visibility", item.visibility);
-  PrintField("Quantity", std::to_string(item.quantity));
-  PrintField("Created", item.created_at);
-  PrintOptField("Updated", item.updated_at);
+  style_->DetailHeader(item.name);
+  style_->Field("ID", item.id);
+  if (item.collection) {
+    style_->Field("Collection", *item.collection);
+  }
+  style_->Field("Visibility", item.visibility);
+  style_->Field("Quantity", std::to_string(item.quantity));
+  style_->Field("Created", item.created_at);
+  if (item.updated_at) {
+    style_->Field("Updated", *item.updated_at);
+  }
 
   std::vector<const model::Datum*> sorted;
   sorted.reserve(data.size());
@@ -73,46 +72,49 @@ void TextFormatter::FormatItem(const model::Item& item,
   });
   for (const auto* const d : sorted) {
     if (d->value) {
-      PrintField(d->label, *d->value);
+      style_->Field(d->label, *d->value);
     }
   }
 }
 
 void TextFormatter::FormatTags(const std::vector<model::Tag>& tags) {
   if (tags.empty()) {
-    std::cout << "(no tags)\n";
+    style_->EmptyList("tags");
     return;
   }
   for (const auto& tag : tags) {
-    std::cout << tag.id << "  " << tag.label << "  [" << tag.visibility
-              << "]\n";
+    style_->ListEntry(tag.id, tag.label, tag.visibility);
   }
 }
 
 void TextFormatter::FormatTag(const model::Tag& tag) {
-  std::cout << tag.label << '\n';
-  PrintField("ID", tag.id);
-  PrintField("Visibility", tag.visibility);
-  PrintOptField("Description", tag.description);
-  PrintField("Created", tag.created_at);
-  PrintOptField("Updated", tag.updated_at);
+  style_->DetailHeader(tag.label);
+  style_->Field("ID", tag.id);
+  style_->Field("Visibility", tag.visibility);
+  if (tag.description) {
+    style_->Field("Description", *tag.description);
+  }
+  style_->Field("Created", tag.created_at);
+  if (tag.updated_at) {
+    style_->Field("Updated", *tag.updated_at);
+  }
 }
 
 void TextFormatter::FormatSearchResults(const model::SearchResults& results) {
   if (!results.items.empty()) {
-    std::cout << "Items:\n";
+    style_->SectionHeader("Items");
     for (const auto& item : results.items) {
-      std::cout << "  " << item.id << "  " << item.name << '\n';
+      style_->SectionEntry(item.id, item.name);
     }
   }
   if (!results.tags.empty()) {
-    std::cout << "Tags:\n";
+    style_->SectionHeader("Tags");
     for (const auto& tag : results.tags) {
-      std::cout << "  " << tag.id << "  " << tag.label << '\n';
+      style_->SectionEntry(tag.id, tag.label);
     }
   }
   if (results.items.empty() && results.tags.empty()) {
-    std::cout << "(no results)\n";
+    style_->EmptyList("results");
   }
 }
 

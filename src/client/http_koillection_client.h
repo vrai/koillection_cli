@@ -6,13 +6,13 @@
 #include <vector>
 
 #include "absl/status/statusor.h"
-#include "client/i_koillection_client.h"
+#include "client/koillection_client.h"
 #include "config/config.h"
 #include "model/api_list.h"
 
 namespace koillection::client {
 
-class HttpKoillectionClient final : public IKoillectionClient {
+class HttpKoillectionClient final : public KoillectionClient {
  public:
   explicit HttpKoillectionClient(config::Config config);
 
