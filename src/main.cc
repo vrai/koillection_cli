@@ -19,10 +19,10 @@ int main(int argc, char** argv) {
   CLI::App app{"koillection — read-only CLI for Koillection"};
   app.require_subcommand();
 
-  std::string output_format = "text";
+  std::string output_format = "color";
   std::string config_path;
   app.add_option("--output", output_format,
-                 "Output format: text (default), color, json")
+                 "Output format: color (default), text, json")
       ->check([](const std::string& s) -> std::string {
         if (s == "text" || s == "color" || s == "json") {
           return "";
