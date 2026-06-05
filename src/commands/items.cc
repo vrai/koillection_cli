@@ -80,8 +80,9 @@ void RegisterItemsCommands(CLI::App& app, const std::string& output_format,
   const auto id = std::make_shared<std::string>();
   const auto show_image = std::make_shared<bool>(false);
   show_cmd->add_option("id", *id, "Item UUID")->required();
-  show_cmd->add_flag("--image", *show_image,
-                     "Render the item image as Sixel (requires a Sixel-capable terminal)");
+  show_cmd->add_flag(
+      "--image", *show_image,
+      "Render the item image as Sixel (requires a Sixel-capable terminal)");
   show_cmd->callback([&output_format, &config_path, id, show_image]() {
     const auto client = MakeClient(config_path);
     ExecuteItemsShow(*client, *MakeFormatter(output_format), *id, *show_image);

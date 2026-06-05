@@ -14,14 +14,14 @@ namespace koillection::output {
 
 namespace {
 
-constexpr std::string_view kReset      = "\033[0m";
-constexpr std::string_view kBold       = "\033[1m";
-constexpr std::string_view kDim        = "\033[2m";
-constexpr std::string_view kUnderline  = "\033[4m";
-constexpr std::string_view kBoldCyan   = "\033[1;36m";
-constexpr std::string_view kGray       = "\033[90m";
-constexpr std::string_view kGreen      = "\033[32m";
-constexpr std::string_view kYellow     = "\033[33m";
+constexpr std::string_view kReset = "\033[0m";
+constexpr std::string_view kBold = "\033[1m";
+constexpr std::string_view kDim = "\033[2m";
+constexpr std::string_view kUnderline = "\033[4m";
+constexpr std::string_view kBoldCyan = "\033[1;36m";
+constexpr std::string_view kGray = "\033[90m";
+constexpr std::string_view kGreen = "\033[32m";
+constexpr std::string_view kYellow = "\033[33m";
 
 constexpr int kFieldIndent = 2;
 
@@ -100,10 +100,8 @@ void ColorDisplayStyle::EmptyList(std::string_view noun) {
 void ColorDisplayStyle::ListEntry(std::string_view id, std::string_view primary,
                                   std::string_view badge) {
   const std::string_view badge_color = (badge == "public") ? kGreen : kYellow;
-  std::cout << kGray  << id      << kReset
-            << "  "
-            << kBold  << primary << kReset
-            << "  ["  << badge_color << badge << kReset << "]\n";
+  std::cout << kGray << id << kReset << "  " << kBold << primary << kReset
+            << "  [" << badge_color << badge << kReset << "]\n";
 }
 
 void ColorDisplayStyle::DetailHeader(std::string_view title) {
@@ -118,8 +116,8 @@ void ColorDisplayStyle::DetailHeader(std::string_view title) {
   }
 
   std::cout << '\n'
-            << kBold << title     << kReset << '\n'
-            << kDim  << separator << kReset << '\n';
+            << kBold << title << kReset << '\n'
+            << kDim << separator << kReset << '\n';
 }
 
 void ColorDisplayStyle::Field(std::string_view label, std::string_view value) {
@@ -128,8 +126,7 @@ void ColorDisplayStyle::Field(std::string_view label, std::string_view value) {
   // value_col: column where the value starts (indent + label + ": ")
   const int value_col = kFieldIndent + label_len + 2;
 
-  std::cout << std::string(kFieldIndent, ' ')
-            << kBoldCyan << label << kReset
+  std::cout << std::string(kFieldIndent, ' ') << kBoldCyan << label << kReset
             << ": ";
 
   // JSON string arrays are displayed as a comma-separated list rather than

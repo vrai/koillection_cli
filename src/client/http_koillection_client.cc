@@ -50,10 +50,10 @@ absl::StatusOr<std::string> HttpKoillectionClient::Get(
         absl::StrCat("Request failed: ", httplib::to_string(response.error())));
   }
   if (response->status == 401) {
-    return absl::PermissionDeniedError(absl::StrFormat(
-        "HTTP 401 from %s%s — token expired or missing. "
-        "Run 'config login' to refresh. Body: %s",
-        config_.api_url, path, response->body));
+    return absl::PermissionDeniedError(
+        absl::StrFormat("HTTP 401 from %s%s — token expired or missing. "
+                        "Run 'config login' to refresh. Body: %s",
+                        config_.api_url, path, response->body));
   }
   if (response->status != 200) {
     return absl::InternalError(
@@ -139,8 +139,7 @@ absl::StatusOr<std::string> HttpKoillectionClient::FetchRawBytes(
 
 absl::StatusOr<std::vector<model::Datum>> HttpKoillectionClient::ListItemData(
     std::string_view item_id) {
-  return FetchAll<model::Datum>(
-      absl::StrCat("/api/items/", item_id, "/data"));
+  return FetchAll<model::Datum>(absl::StrCat("/api/items/", item_id, "/data"));
 }
 
 absl::StatusOr<std::vector<model::Tag>> HttpKoillectionClient::ListTags() {

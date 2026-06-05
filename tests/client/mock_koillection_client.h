@@ -29,8 +29,8 @@ class MockKoillectionClient final : public KoillectionClient {
               (override));
   MOCK_METHOD(absl::StatusOr<std::vector<model::Datum>>, ListItemData,
               (std::string_view item_id), (override));
-  MOCK_METHOD(absl::StatusOr<std::string>, FetchRawBytes, (std::string_view path),
-              (override));
+  MOCK_METHOD(absl::StatusOr<std::string>, FetchRawBytes,
+              (std::string_view path), (override));
   MOCK_METHOD(absl::StatusOr<std::vector<model::Tag>>, ListTags, (),
               (override));
   MOCK_METHOD(absl::StatusOr<model::Tag>, GetTag, (std::string_view id),

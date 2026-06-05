@@ -1,12 +1,9 @@
 #pragma once
 
-#include <filesystem>
 #include <string>
-#include <vector>
 
 #include "CLI/CLI.hpp"
 #include "client/koillection_client.h"
-#include "model/collection.h"
 #include "output/formatter.h"
 
 namespace koillection::commands {

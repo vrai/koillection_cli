@@ -67,9 +67,8 @@ void TextFormatter::FormatItem(const model::Item& item,
   for (const auto& d : data) {
     sorted.push_back(&d);
   }
-  std::ranges::sort(sorted, {}, [](const model::Datum* const d) {
-    return d->position;
-  });
+  std::ranges::sort(sorted, {},
+                    [](const model::Datum* const d) { return d->position; });
   for (const auto* const d : sorted) {
     if (d->value) {
       style_->Field(d->label, *d->value);

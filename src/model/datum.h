@@ -19,7 +19,7 @@ struct Datum final {
 template <>
 struct glz::meta<koillection::model::Datum> {
   using T = koillection::model::Datum;
-  static constexpr auto value = glz::object("label", &T::label, "value",
-                                            &T::value, "type", &T::type,
-                                            "position", &T::position);
+  static constexpr auto value =
+      glz::object("label", &T::label, "value", &T::value, "type", &T::type,
+                  "position", &T::position);
 };

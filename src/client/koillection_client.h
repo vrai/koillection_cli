@@ -34,8 +34,7 @@ class KoillectionClient {
       std::string_view item_id) = 0;
 
   // Fetches raw bytes from a server-relative path (e.g. an image path).
-  virtual absl::StatusOr<std::string> FetchRawBytes(
-      std::string_view path) = 0;
+  virtual absl::StatusOr<std::string> FetchRawBytes(std::string_view path) = 0;
 
   virtual absl::StatusOr<std::vector<model::Tag>> ListTags() = 0;
 

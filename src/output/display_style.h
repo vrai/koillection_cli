@@ -25,8 +25,7 @@ class DisplayStyle {
   virtual void SectionHeader(std::string_view title) = 0;
 
   // One entry within a section: id and primary name, indented.
-  virtual void SectionEntry(std::string_view id,
-                             std::string_view primary) = 0;
+  virtual void SectionEntry(std::string_view id, std::string_view primary) = 0;
 };
 
 }  // namespace koillection::output

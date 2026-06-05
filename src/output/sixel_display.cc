@@ -67,19 +67,17 @@ void WriteSixel(const uint8_t* pixels, int width, int height) {
     const int b_lvl = i % 6;
     const int g_lvl = (i / 6) % 6;
     const int r_lvl = i / 36;
-    std::cout << '#' << i << ";2;"
-              << r_lvl * 100 / 5 << ';'
-              << g_lvl * 100 / 5 << ';'
-              << b_lvl * 100 / 5;
+    std::cout << '#' << i << ";2;" << r_lvl * 100 / 5 << ';' << g_lvl * 100 / 5
+              << ';' << b_lvl * 100 / 5;
   }
 
   // Quantize all pixels to palette indices.
   const int npixels = width * height;
   std::vector<int> indexed(static_cast<size_t>(npixels));
   for (int i = 0; i < npixels; ++i) {
-    indexed[i] = PaletteIndex(Quantize(pixels[i * 4]),
-                              Quantize(pixels[i * 4 + 1]),
-                              Quantize(pixels[i * 4 + 2]));
+    indexed[i] =
+        PaletteIndex(Quantize(pixels[i * 4]), Quantize(pixels[i * 4 + 1]),
+                     Quantize(pixels[i * 4 + 2]));
   }
 
   // Emit six-pixel-high bands.
@@ -89,7 +87,9 @@ void WriteSixel(const uint8_t* pixels, int width, int height) {
     std::unordered_map<int, std::vector<uint8_t>> colour_cols;
     for (int row = 0; row < 6; ++row) {
       const int y = band * 6 + row;
-      if (y >= height) { break; }
+      if (y >= height) {
+        break;
+      }
       for (int x = 0; x < width; ++x) {
         const int c = indexed[y * width + x];
         auto& cols = colour_cols[c];
@@ -103,7 +103,9 @@ void WriteSixel(const uint8_t* pixels, int width, int height) {
     // Emit each colour's row with RLE compression.
     bool first_colour = true;
     for (const auto& [colour, cols] : colour_cols) {
-      if (!first_colour) { std::cout << '$'; }
+      if (!first_colour) {
+        std::cout << '$';
+      }
       first_colour = false;
       std::cout << '#' << colour;
 
@@ -117,7 +119,9 @@ void WriteSixel(const uint8_t* pixels, int width, int height) {
         if (run > 3) {
           std::cout << '!' << run << ch;
         } else {
-          for (int k = 0; k < run; ++k) { std::cout << ch; }
+          for (int k = 0; k < run; ++k) {
+            std::cout << ch;
+          }
         }
         x += run;
       }
@@ -134,11 +138,9 @@ absl::Status DisplaySixelImage(std::string_view image_data) {
   int width = 0;
   int height = 0;
   int channels = 0;
-  const auto* const raw =
-      reinterpret_cast<const stbi_uc*>(image_data.data());
+  const auto* const raw = reinterpret_cast<const stbi_uc*>(image_data.data());
   stbi_uc* const decoded = stbi_load_from_memory(
-      raw, static_cast<int>(image_data.size()),
-      &width, &height, &channels, 4);
+      raw, static_cast<int>(image_data.size()), &width, &height, &channels, 4);
   if (!decoded) {
     return absl::InvalidArgumentError(
         absl::StrCat("Failed to decode image: ", stbi_failure_reason()));
@@ -148,17 +150,16 @@ absl::Status DisplaySixelImage(std::string_view image_data) {
   // character cell width; 8 is a conservative lower bound.
   const int max_px_width = TerminalWidth() * 8;
   const int out_w = (width > max_px_width) ? max_px_width : width;
-  const int out_h = (width > max_px_width) ? height * max_px_width / width
-                                           : height;
+  const int out_h =
+      (width > max_px_width) ? height * max_px_width / width : height;
 
   if (out_w == width && out_h == height) {
     WriteSixel(decoded, width, height);
     stbi_image_free(decoded);
   } else {
     std::vector<uint8_t> resized(static_cast<size_t>(out_w * out_h * 4));
-    stbir_resize_uint8_linear(decoded, width, height, 0,
-                              resized.data(), out_w, out_h, 0,
-                              STBIR_RGBA);
+    stbir_resize_uint8_linear(decoded, width, height, 0, resized.data(), out_w,
+                              out_h, 0, STBIR_RGBA);
     stbi_image_free(decoded);
     WriteSixel(resized.data(), out_w, out_h);
   }

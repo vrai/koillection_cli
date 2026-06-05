@@ -8,8 +8,7 @@ void PlainDisplayStyle::EmptyList(std::string_view noun) {
   std::cout << "(no " << noun << ")\n";
 }
 
-void PlainDisplayStyle::ListEntry(std::string_view id,
-                                  std::string_view primary,
+void PlainDisplayStyle::ListEntry(std::string_view id, std::string_view primary,
                                   std::string_view badge) {
   std::cout << id << "  " << primary << "  [" << badge << "]\n";
 }
