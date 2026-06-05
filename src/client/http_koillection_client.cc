@@ -129,6 +129,14 @@ absl::StatusOr<model::Item> HttpKoillectionClient::GetItem(
   return Parse<model::Item>(*body);
 }
 
+absl::StatusOr<std::string> HttpKoillectionClient::FetchRawBytes(
+    std::string_view path) {
+  if (!path.empty() && path.front() != '/') {
+    return Get(absl::StrCat("/", path));
+  }
+  return Get(path);
+}
+
 absl::StatusOr<std::vector<model::Datum>> HttpKoillectionClient::ListItemData(
     std::string_view item_id) {
   return FetchAll<model::Datum>(

@@ -1,8 +1,10 @@
 #include "commands/items.h"
 
+#include <iostream>
 #include <optional>
 
 #include "commands/command_utils.h"
+#include "output/sixel_display.h"
 
 namespace koillection::commands {
 
@@ -19,7 +21,8 @@ void ExecuteItemsList(client::KoillectionClient& client,
 }
 
 void ExecuteItemsShow(client::KoillectionClient& client,
-                      output::Formatter& formatter, const std::string& id) {
+                      output::Formatter& formatter, const std::string& id,
+                      bool show_image) {
   const auto item = client.GetItem(id);
   if (!item.ok()) {
     Fail(item.status().message());
@@ -29,6 +32,21 @@ void ExecuteItemsShow(client::KoillectionClient& client,
     Fail(data.status().message());
   }
   formatter.FormatItem(*item, *data);
+
+  if (show_image) {
+    if (!item->image.has_value()) {
+      std::cerr << "Item has no image.\n";
+      return;
+    }
+    const auto bytes = client.FetchRawBytes(*item->image);
+    if (!bytes.ok()) {
+      Fail(bytes.status().message());
+    }
+    const auto status = output::DisplaySixelImage(*bytes);
+    if (!status.ok()) {
+      Fail(status.message());
+    }
+  }
 }
 
 void RegisterItemsCommands(CLI::App& app, const std::string& output_format,
@@ -60,10 +78,13 @@ void RegisterItemsCommands(CLI::App& app, const std::string& output_format,
   auto* const show_cmd =
       sub->add_subcommand("show", "Show details for an item");
   const auto id = std::make_shared<std::string>();
+  const auto show_image = std::make_shared<bool>(false);
   show_cmd->add_option("id", *id, "Item UUID")->required();
-  show_cmd->callback([&output_format, &config_path, id]() {
+  show_cmd->add_flag("--image", *show_image,
+                     "Render the item image as Sixel (requires a Sixel-capable terminal)");
+  show_cmd->callback([&output_format, &config_path, id, show_image]() {
     const auto client = MakeClient(config_path);
-    ExecuteItemsShow(*client, *MakeFormatter(output_format), *id);
+    ExecuteItemsShow(*client, *MakeFormatter(output_format), *id, *show_image);
   });
 }
 

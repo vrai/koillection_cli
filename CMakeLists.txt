@@ -13,6 +13,10 @@ add_subdirectory(third_party/CLI11)
 add_subdirectory(third_party/tomlplusplus)
 add_subdirectory(third_party/glaze)
 
+# stb — header-only image decode / resize; no CMakeLists.txt needed.
+add_library(stb INTERFACE)
+target_include_directories(stb INTERFACE third_party)
+
 add_library(httplib INTERFACE)
 target_include_directories(httplib INTERFACE third_party/cpp-httplib)
 target_compile_definitions(httplib INTERFACE CPPHTTPLIB_OPENSSL_SUPPORT)
@@ -29,6 +33,8 @@ add_library(koillection_lib
   src/output/plain_display_style.cc
   src/output/text_formatter.cc
   src/output/json_formatter.cc
+  src/output/stb_impl.cc
+  src/output/sixel_display.cc
   src/commands/collections.cc
   src/commands/items.cc
   src/commands/tags.cc
@@ -41,6 +47,7 @@ target_link_libraries(koillection_lib
     httplib
     tomlplusplus::tomlplusplus
     glaze::glaze
+    stb
     absl::status
     absl::statusor
     absl::log

@@ -17,6 +17,7 @@ void ExecuteItemsList(client::KoillectionClient& client,
                       std::optional<std::string> collection_id,
                       std::optional<std::string> tag_id);
 void ExecuteItemsShow(client::KoillectionClient& client,
-                      output::Formatter& formatter, const std::string& id);
+                      output::Formatter& formatter, const std::string& id,
+                      bool show_image = false);
 
 }  // namespace koillection::commands

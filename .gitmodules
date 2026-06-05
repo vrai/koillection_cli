@@ -16,3 +16,6 @@
 [submodule "googletest"]
 	path = third_party/googletest
 	url = https://github.com/google/googletest
+[submodule "third_party/stb"]
+	path = third_party/stb
+	url = https://github.com/nothings/stb.git
