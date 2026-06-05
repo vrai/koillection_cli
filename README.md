@@ -1,5 +1,9 @@
 # koillection_cli
 
+[![Built with Claude Code](https://img.shields.io/badge/built%20with-Claude%20Code-623CE4?logo=anthropic)](https://claude.ai/code)
+
+> 🤖 This project was written entirely by [Claude Code](https://claude.ai/code) (Anthropic's AI coding agent) under human direction.
+
 A read-only command-line client for [Koillection](https://koillection.github.io/).
 
 ## Building
@@ -61,7 +65,7 @@ koillection --config /path/to/config.toml collections list
 ## Usage
 
 ```
-koillection [--output text|json] [--config <path>] <command> <subcommand> [options]
+koillection [--output color|text|json] [--config <path>] <command> <subcommand> [options]
 ```
 
 ### Collections
@@ -78,7 +82,10 @@ koillection items list
 koillection items list --collection <uuid>
 koillection items list --tag <uuid>
 koillection items show <uuid>
+koillection items show --image <uuid>
 ```
+
+Pass `--image` to fetch and render the item's photo directly in the terminal using the [Sixel](https://en.wikipedia.org/wiki/Sixel) graphics protocol. Requires a Sixel-capable terminal (e.g. iTerm2, foot, mlterm, WezTerm).
 
 ### Tags
 
@@ -97,8 +104,9 @@ Searches item names and tag labels and prints combined results.
 
 ### Output format
 
-All commands accept `--output json` to emit machine-readable JSON instead of the default plain-text output:
+The default output is colorized and formatted for the terminal. Two alternatives are available:
 
 ```sh
-koillection --output json collections list
+koillection --output text collections list   # plain text, no ANSI codes
+koillection --output json collections list   # machine-readable JSON
 ```
